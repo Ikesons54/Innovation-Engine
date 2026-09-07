@@ -1,0 +1,6 @@
+{
+  "name": "Innovation Engine",
+  "description": "Anti-hype pragmatic multi-agent architecture, evidence-grounded bottleneck discovery, and production blueprint generator with strict gatekeeper controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
