@@ -1,126 +1,91 @@
-export interface SourceItem {
-  id: string;
-  title: string;
-  publisher: string;
-  date: string;
-  url: string;
-  claim: string;
-  sourceType: 'government' | 'regulator' | 'multilateral' | 'industry' | 'academic';
-}
+export type Market = 'Ghana' | 'UAE' | 'Both';
 
-export interface RubricScore {
-  painFrequency: number; // 1-5
-  willingnessToPay: number; // 1-5
-  infrastructureFeasibility: number; // 1-5
-  competitiveGap: number; // 1-5
-  complianceSimplicity: number; // 1-5
-  distributionAccess: number; // 1-5
-  rationales: {
-    painFrequency: string;
-    willingnessToPay: string;
-    infrastructureFeasibility: string;
-    competitiveGap: string;
-    complianceSimplicity: string;
-    distributionAccess: string;
-  };
-}
+export type CriterionKey =
+  | 'painFrequency'
+  | 'wtpEvidence'
+  | 'infrastructureFeasibility'
+  | 'competitiveGap'
+  | 'complianceSimplicity'
+  | 'distributionAccess';
 
-export type WtpGrade = 'A' | 'B' | 'C';
+/** Each guided question is answered 0, 1 or 2 points. Three questions per criterion. */
+export type AnswerPoints = 0 | 1 | 2;
 
-export interface Candidate {
-  id: string;
-  country: string;
+export interface AuditInput {
+  ideaName: string;
+  market: Market;
   sector: string;
-  title: string;
-  summary: string;
-  scores: RubricScore;
-  totalScore: number;
-  wtpGrade: WtpGrade;
-  wtpRationale: string;
-  brutalRealityCheck: string;
-  infrastructureConstraints: {
-    connectivity: string;
-    devicePreference: string;
-    paymentMethods: string;
-    dataRegulations: string;
-    hardwareLimits: string;
-  };
-  sources: SourceItem[];
-  verifiedEvidence: string[];
-  assumptionsToValidate: string[];
-  buyerAndWorkaround: {
-    economicBuyer: string;
-    endUser: string;
-    currentWorkaround: string;
-    costImpact: string;
-  };
-  validationSprint: {
-    hypothesis: string;
-    targetSegment: string;
-    sampleSize: string;
-    primaryMetric: string;
-    successThreshold: string;
-    invalidationThreshold: string;
-    requiredEvidenceType: string;
-    budgetCapped: string;
-    durationCapped: string;
-    decisionRule: string;
-  };
-  noGoConditions: string[];
-  contradictionCheck: {
-    queryExecuted: string;
-    findings: string;
-    survivedChallenge: boolean;
-  };
+  economicBuyer: string;
+  problem: string;
+  currentWorkaround: string;
+  workaroundCost: string;
+  proposedPrice: string;
+  evidenceNotes: string;
+  sourceLinks: string; // one URL per line
+  distributionChannel: string;
+  interviewsDone: number;
+  paidEvidence: 'none' | 'verbal' | 'loi' | 'paid';
+  answers: Record<CriterionKey, [AnswerPoints | null, AnswerPoints | null, AnswerPoints | null]>;
 }
 
-export interface CandidateSearchLog {
-  queriesExecuted: string[];
-  searchDateTime: string;
-  candidatesIdentified: string[];
-  candidatesExcluded: { name: string; reason: string }[];
+export interface CriterionResult {
+  key: CriterionKey;
+  label: string;
+  points: number; // 0..6
+  score: number; // 1..5
+  reasons: string[];
 }
 
-export interface WorkerContract {
-  task_id: string;
-  agent_role: 'orchestrator' | 'researcher' | 'coder' | 'reviewer' | 'debugger';
-  capability_token: string;
-  input: Record<string, unknown>;
-  output: Record<string, unknown>;
-  status: 'queued' | 'running' | 'success' | 'failed' | 'timeout';
-  retry_count: number;
-  max_retries: number;
-  timeout_seconds: number;
-  idempotency_key: string;
-  cost_estimate_usd: number;
-  created_at: string;
-  updated_at: string;
+export type Verdict = 'Kill' | 'Validate first' | 'Build-ready';
+
+export interface AuditResult {
+  criteria: CriterionResult[];
+  total: number; // /30
+  verdict: Verdict;
+  verdictReasons: string[];
+  weakest: CriterionResult[];
+  killCriteria: string[];
+  nextActions: string[];
+  evidenceGrade: 'A' | 'B' | 'C' | 'D';
+  evidenceReasons: string[];
+  confidence: 'Low' | 'Medium' | 'High';
+  answered: number; // guided questions answered, of 18
 }
 
-export interface GatekeeperAttempt {
-  attemptNumber: number;
-  reviewerScore: number; // 1-5
-  reviewerRemarks: string;
-  citations: string[];
-  severity: 'None' | 'Low' | 'Medium' | 'High' | 'Critical';
-  debuggerAction: string;
-  timestamp: string;
-}
-
-export interface ReadinessGateItem {
+export interface SprintTask {
   id: string;
-  area: string;
-  requiredEvidence: string;
-  status: 'Pending' | 'Passed';
-  blocking: boolean;
-  notes: string;
+  day: number;
+  title: string;
+  detail: string;
+  done: boolean;
 }
 
-export interface FinalDecisionBlock {
-  decision: 'BUILD' | 'VALIDATE_FIRST' | 'RESEARCH_FURTHER' | 'ADAPT_EXISTING' | 'PARK' | 'REJECT';
-  confidence: 'HIGH' | 'MEDIUM' | 'LOW';
-  evidenceStatus: 'VERIFIED' | 'PARTIALLY VERIFIED' | 'INSUFFICIENT';
-  buildMode: 'ALLOWED' | 'BLOCKED';
-  humanApproval: 'NOT REQUIRED YET' | 'REQUIRED' | 'PENDING' | 'GRANTED';
-  rationale: string;
+export interface SprintTracker {
+  interviewsDone: number;
+  problemConfirmed: number;
+  priceAccepted: number;
+  commitments: number;
+  channelReplies: number;
+}
+
+export interface Evaluation {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  sample?: boolean;
+  input: AuditInput;
+  sprintTasks: SprintTask[];
+  tracker: SprintTracker;
+}
+
+export interface Opportunity {
+  id: string;
+  title: string;
+  market: 'Ghana' | 'UAE';
+  problem: string;
+  whyNow: string;
+  economicBuyer: string;
+  validationFirstStep: string;
+  hypothesis: string;
+  verifiedFacts: { claim: string; sourceName: string; sourceDate: string; url: string }[];
 }
