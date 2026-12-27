@@ -1,129 +1,84 @@
 # Innovation Engine — Frameworks x+ (FWXplus)
 
-> **Slogan**: *Analyze. Structure. Execute.*  
-> **Company**: FWXplus (Frameworks x+)  
-> **Copyright**: © Copyright 2026 FWXplus — All Rights Reserved  
-> **Website**: [fwxplus.com](https://fwxplus.com)
+> **Analyze. Structure. Execute.**
+> Evidence-first venture validation for Ghana + UAE founders, SME owners and small teams.
+> **Kill weak ideas early. Validate before you build.**
 
----
+- Website: [fwxplus.com](https://fwxplus.com)
+- Contact: info@fwxplus.com
+- © 2026 Frameworks x+ (FWXplus). All rights reserved.
 
-## 🎯 What is the Innovation Engine?
+## What this is
 
-The **Innovation Engine** is a rigorous, anti-hype B2B startup opportunity discovery, evaluation, and production blueprint generator. 
+A real, usable product — rebuilt 27 Dec 2026 from the earlier demo (hardcoded candidates and a
+simulated gatekeeper) into a working validation tool. There is **no AI verdict and no simulated
+research**: you answer guided questions, attach your evidence, and a transparent deterministic
+formula scores the idea. Evidence quality is graded separately and can veto a "Build-ready" verdict.
 
-Built specifically for founders, technical co-founders, enterprise architects, and venture builders, it systematically filters out high-churn consumer gimmicks, unvalidated AI wrappers, and low-frequency problems. Instead, it guides you to **structurally sound, revenue-generating vertical software** backed by observable recurring pain, non-negotiable compliance deadlines, and verified **Grade A willingness-to-pay (WTP)**.
+### Live functionality (v1)
 
----
+1. **Idea Audit** — idea, market (Ghana/UAE/Both), sector, economic buyer, problem, current
+   workaround + its cost, proposed price, evidence notes + source links, distribution channel.
+   18 guided questions across six criteria (Pain Frequency, Willingness-to-Pay Evidence,
+   Infrastructure Feasibility, Competitive Gap, Compliance Simplicity, Distribution Access),
+   each scored 1–5 from 0–6 guided points. Total /30, verdict **Kill / Validate first /
+   Build-ready** (pass bar: ≥24/30, no criterion below 3, evidence grade B or better), weakest
+   legs, kill criteria, next actions, evidence grade A–D and confidence shown separately.
+2. **Saved evaluations** — persisted in `localStorage` on your device. List, compare side by
+   side, edit, delete, export/import JSON, export a real generated `PLAN.md`, print a report.
+3. **14-day Validation Sprint** — generated from the audit (buyer, channel, price, weakest legs),
+   editable tasks, and a counts-only results tracker (interviews, confirmations, price accepted,
+   commitments, channel replies) with pass/fail thresholds computed from recorded results.
+   The tracker warns against entering customer PII.
+4. **Opportunity Library** — six Ghana/UAE briefs checked 27 Dec 2026. Verified facts carry a
+   source name, date and link; everything else is labelled "FWXplus hypothesis — validate".
+   No market-size or willingness-to-pay numbers are claimed, because none were verified.
+5. **Pricing** — Free Audit (live), Pro GH₵149/mo / AED 79/mo and Team GH₵449/mo / AED 229/mo
+   (launch pricing, waitlist by email to info@fwxplus.com — no fake checkout).
 
-## 👥 Who is it for?
+### Honest v1 scope — what is NOT here yet
 
-1. **Founders Seeking Solid Startup Ideas**:
-   - Stop guessing and stop building unvalidated MVPs.
-   - Test any industry problem against the strict 6-criterion evaluation rubric (Pain Frequency, WTP Evidence, Infrastructure Feasibility, Competitive Gap, Compliance Simplicity, Distribution Access).
+- **No accounts or cloud sync.** Data lives on one device; export JSON to move it.
+  `supabase/schema.sql` is ready to run when a Supabase project exists (RLS included),
+  and `.env.example` documents the two public env vars. No backend is faked.
+- **No payments.** Pro/Team are waitlist-only until Paystack (Ghana) / Stripe (UAE) are wired.
+- **No AI research.** Scoring is deterministic and fully explained in the UI.
+  AI-assisted research is roadmap, and will be labelled as such when it ships.
 
-2. **Technical Architects & Lead Engineers**:
-   - Generates complete 10-section production blueprints covering offline-first architecture, SQLite sync protocols, role-based security tokens, and verifiable test layers.
-   - Enforces the Orchestrator-Worker multi-agent model governed by `AGENTS.md`.
+Note on rubrics: this product keeps its own six-criterion rubric. FWXplus HQ uses a separate
+internal standard; HQ has not adopted this rubric.
 
-3. **Product Strategists & Enterprise Builders**:
-   - Produces clean, disposable 14-section `PLAN.md` project briefs with explicit contradiction checks and measurable validation sprint thresholds.
-
----
-
-## 🛡️ Core Governance: AGENTS.md & PLAN.md
-
-The engine adheres to a strict controlled-repository protocol:
-
-- **`AGENTS.md` (Worker Execution Manual)**:
-  - Permanent operational constitution.
-  - Mandates a 5-step Gatekeeper Loop (Reviewer score 1/5 to 5/5).
-  - Maximum 5 consecutive fix attempts before an automated loop-cap halt.
-  - Mandatory human approval for high-risk paths (authentication, payments, PII, schema migrations).
-  - Explicit test coverage rules: no silent skips, prompt injection test, and offline fallback validation.
-
-- **`PLAN.md` (Disposable Project Brief)**:
-  - Validated problem brief, tech stack, constraints, and build order.
-  - Grade A WTP verification: requiring proof of existing commercial invoices, penalties, or paid workarounds before any code is approved.
-
----
-
-## 🚀 How to Use the Web Application
-
-### 1. Idle / Blank Slate Mode
-When the application opens, it sits in **Idle Standby**. In accordance with strict governance, no unrequested code or background scanning runs until you command it.
-- Type `"START INNOVATION ENGINE"` into the terminal input, or
-- Select one of the verified B2B presets (e.g. Automated Freight Invoice & Demurrage Recovery), or
-- Click the golden **START INNOVATION ENGINE** button.
-
-### 2. Tab 1 — Grounded Discovery & Candidates
-- Inspect scanned B2B problem candidates.
-- Review verifiable citations (official EU directives, national phytosanitary acts, and trade association audit logs).
-- Explore the 6-criterion scorecard (threshold: ≥ 24/30).
-
-### 3. Tab 2 — 10-Section Architecture Blueprint
-- **Section 1**: Domain & Problem context with regulatory deadline citations.
-- **Section 2**: Data flow & Offline-First architecture (SQLite + Local-first sync).
-- **Section 3**: Tech Stack (TypeScript, React, Vite, Node/Express, Tailwind CSS).
-- **Section 4**: Step-by-Step implementation phases with acceptance criteria.
-- **Section 5**: 7 Explicit anti-patterns (no mock fallbacks, no telemetry leaks).
-- **Section 6**: Local `.skills/` files (`skills/ephyto-validator.json`, `skills/traceability-ledger.json`).
-- **Section 7**: Domain RAG knowledge-base schema.
-- **Section 8**: Deterministic bash setup script (`setup-project.sh`) ready to run.
-- **Section 9**: Failure modes & mitigations.
-- **Section 10**: Cost-to-build and timeline estimates.
-
-### 4. Tab 3 — 5-Step Gatekeeper & Debugger Loop
-- Experience the multi-agent Orchestrator-Worker validation loop in real-time.
-- Watch the independent reviewer score PR changes (1/5 to 5/5).
-- Test the 5-attempt circuit breaker and high-risk human escalation gate.
-
-### 5. Tab 4 — Readiness Gate & Decision Block
-- View the 9 pre-release blocking rows (Zero PII leak, Prompt injection test, Offline sync test, etc.).
-- Inspect the signed capability token and release status.
-
-### 6. Tab 5 — AGENTS.md & PLAN.md Specifications
-- Review and copy the raw governance templates directly into your codebase.
-
-### 7. Tab 6 — Audit Custom Startup Idea
-- Input your own startup idea, target sector, and economic buyer.
-- Adjust sliders across the 6 criteria.
-- Automatically generate and export an instant `PLAN.md` file for your GitHub repository!
-
----
-
-## 💻 Local Development & Installation
-
-Clone and run the application locally:
+## Run locally
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/FWXplus/innovation-engine.git
-cd innovation-engine
-
-# 2. Install dependencies
+git clone https://github.com/Ikesons54/Innovation-Engine.git
+cd Innovation-Engine
 npm install
-
-# 3. Start the development server (port 3000)
-npm run dev
-
-# 4. Build for production
-npm run build
+npm run dev     # http://localhost:3000
+npm test        # vitest — scoring, sprint thresholds, PLAN.md export
+npm run build   # tsc --noEmit && vite build
 ```
 
----
+Stack: React 19 + Vite + TypeScript (strict) + Tailwind CSS 4. No environment variables are
+required for v1.
 
-## 🔒 Security & Integrity
+## Structure
 
-- **Session SHA-256 Check**: Ensures instructions and briefs have not drifted.
-- **Strict Budget & Token Caps**: Automatic pause flag at 80% spend, hard stop at 100%.
-- **Zero Hallucination Policy**: All citations and data models cross-reference verified industry facts.
+```
+src/
+  App.tsx                  Landing, Audit, Saved/Compare, Sprint, Opportunities, print report
+  types.ts                 Domain types
+  lib/scoring.ts           Six criteria, guided questions, deterministic scoring, evidence grade
+  lib/engine.ts            Sprint generation, thresholds, storage, PLAN.md export, sample data
+  lib/scoring.test.ts      Unit tests
+  data/opportunities.ts    Sourced opportunity briefs (facts vs hypothesis separated)
+supabase/schema.sql        Ready-to-run schema for the sync roadmap (not yet connected)
+```
 
----
+## Roadmap
 
-## 🏢 Company & Brand Ownership
-
-This application and its underlying methodology are owned and maintained by **FWXplus (Frameworks x+)**.
-
-- **Website**: [https://fwxplus.com](https://fwxplus.com)
-- **Copyright**: © Copyright 2026 FWXplus. All rights reserved.
-- **Contact / Inquiries**: hello@fwxplus.com
+1. Supabase auth + sync (schema ready) — same audit on phone and laptop.
+2. Paystack (GH₵) + Stripe (AED) subscriptions for Pro/Team.
+3. WhatsApp sprint reminders and evidence-review workflow with the FWXplus team.
+4. Labelled AI research assistant for source gathering — never for the verdict.
+5. Team portfolio board (kill / validate / build across ventures).
