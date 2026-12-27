@@ -91,3 +91,25 @@ describe('sprint + export', () => {
     expect(md).toContain('info@fwxplus.com');
   });
 });
+
+import { validateEvaluations } from './engine';
+
+describe('regression: data integrity (Testing review B1-B3)', () => {
+  it('blank audit is provisional: 0/18 answered', () => {
+    expect(scoreAudit(blankInput()).answered).toBe(0);
+  });
+  it('malformed imports are sanitised, deduped, never crash scoring', () => {
+    const clean = validateEvaluations([
+      { id: 'x', input: { ideaName: 'Broken' } },
+      { id: 'x', input: { ideaName: 'Dupe' } },
+      null, 'junk', { input: null },
+    ]);
+    expect(clean).toHaveLength(1);
+    expect(() => scoreAudit(clean[0].input)).not.toThrow();
+    expect(clean[0].sprintTasks).toHaveLength(14);
+  });
+  it('duplicate source URLs count once', () => {
+    const input = { ...blankInput(), sourceLinks: 'https://example.com/a\nhttps://example.com/a\nhttps://example.com/a' };
+    expect(scoreAudit(input).evidenceReasons.join(' ')).toContain('1 source link');
+  });
+});

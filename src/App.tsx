@@ -8,9 +8,12 @@ import type { AnswerPoints, AuditInput, CriterionKey, Evaluation, Market } from 
 import { CRITERIA, scoreAudit } from './lib/scoring';
 import {
   blankInput, download, loadEvaluations, newEvaluation, planMarkdown,
-  sampleInput, saveEvaluations, sprintVerdict,
+  sampleInput, saveEvaluations, sprintVerdict, validateEvaluations,
 } from './lib/engine';
 import { OPPORTUNITIES } from './data/opportunities';
+import LogoMark from './components/LogoMark';
+
+export const BUILD = '1.00';
 
 type View = 'home' | 'audit' | 'saved' | 'sprint' | 'opps';
 
@@ -21,9 +24,7 @@ const mailto = (subject: string, body: string) =>
 function Logo() {
   return (
     <div className="flex items-center gap-3">
-      <div aria-hidden className="grid h-10 w-10 place-items-center rounded-xl bg-gold font-display text-lg font-bold text-ink">
-        FX
-      </div>
+      <LogoMark size={42} />
       <div className="leading-tight">
         <p className="font-display text-lg font-bold tracking-tight">Innovation Engine</p>
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sage">Frameworks x+ · FWXplus</p>
@@ -96,7 +97,7 @@ const FAQ: [string, string][] = [
   ['Who is behind this?', 'Frameworks x+ (FWXplus) — “Analyze. Structure. Execute.” A Ghana/UAE venture and client-services company. Contact: info@fwxplus.com · fwxplus.com.'],
 ];
 
-function Landing({ go, loadSample }: { go: (v: View) => void; loadSample: () => void }) {
+function Landing({ loadSample, newAudit }: { loadSample: () => void; newAudit: () => void }) {
   return (
     <div>
       <section className="texture border-b border-line">
@@ -104,7 +105,7 @@ function Landing({ go, loadSample }: { go: (v: View) => void; loadSample: () => 
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-sage">
             <MapPin size={13} aria-hidden /> Ghana + UAE · Evidence-first venture validation
           </p>
-          <h1 className="max-w-3xl font-display text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl">
+          <h1 className="hero-rise max-w-3xl font-display text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl">
             Kill weak ideas early. <span className="text-goldsoft">Validate before you build.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-cream/80">
@@ -112,8 +113,8 @@ function Landing({ go, loadSample }: { go: (v: View) => void; loadSample: () => 
             The Innovation Engine scores your idea on six hard criteria, grades your evidence separately,
             and turns the result into a 14-day validation sprint — before you spend a cedi or a dirham on building.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <button className="btn-gold" onClick={() => go('audit')}>
+          <div className="hero-rise-2 mt-9 flex flex-wrap gap-3">
+            <button className="btn-gold" onClick={newAudit}>
               Audit my idea — free <ArrowRight size={18} aria-hidden />
             </button>
             <button className="btn-ghost" onClick={loadSample}>See a labelled sample</button>
@@ -193,7 +194,7 @@ function Landing({ go, loadSample }: { go: (v: View) => void; loadSample: () => 
                   ))}
                 </ul>
                 {p.action ? (
-                  <button className="btn-gold mt-7 w-full justify-center" onClick={() => go(p.action!)}>{p.cta}</button>
+                  <button className="btn-gold mt-7 w-full justify-center" onClick={newAudit}>{p.cta}</button>
                 ) : (
                   <a
                     className="btn-ghost mt-7 w-full justify-center"
@@ -222,7 +223,7 @@ function Landing({ go, loadSample }: { go: (v: View) => void; loadSample: () => 
         </div>
         <div className="card mt-12 p-8 text-center">
           <h2 className="font-display text-2xl font-bold">Your idea deserves a fair trial — and a fast verdict.</h2>
-          <button className="btn-gold mt-6" onClick={() => go('audit')}>Run the free audit <ArrowRight size={18} aria-hidden /></button>
+          <button className="btn-gold mt-6" onClick={newAudit}>Run the free audit <ArrowRight size={18} aria-hidden /></button>
         </div>
       </section>
     </div>
@@ -372,7 +373,7 @@ function AuditView({
         </div>
 
         <aside className="card sticky top-24 p-6" aria-label="Live result">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-sage">Live verdict</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-sage">Live verdict{result.answered < 18 ? ` — provisional (${result.answered}/18 answered)` : ''}</p>
           <p className="mt-3 font-display text-6xl font-bold">{result.total}<span className="text-2xl text-sage">/30</span></p>
           <div className="mt-3"><VerdictBadge verdict={result.verdict} /></div>
           <ul className="mt-4 space-y-2 text-sm text-cream/85">
@@ -380,7 +381,7 @@ function AuditView({
           </ul>
           <div className="mt-5 border-t border-line pt-4">
             <p className="text-sm">
-              Evidence grade <strong className="text-goldsoft">{result.evidenceGrade}</strong> · Confidence{' '}
+              Evidence grade <strong className="text-goldsoft">{result.evidenceGrade}</strong> (self-reported) · Confidence{' '}
               <strong className="text-goldsoft">{result.confidence}</strong>
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-cream/70">
@@ -410,6 +411,10 @@ function AuditView({
           <p className="mt-3 text-center text-xs text-sage">Saved on this device only. Export from Saved Ideas to back up.</p>
         </aside>
       </div>
+      <div className="fixed inset-x-0 bottom-14 z-20 flex items-center justify-between gap-3 border-t border-line bg-ink/95 px-5 py-3 backdrop-blur lg:hidden">
+        <p className="font-display text-xl font-bold">{result.total}/30 <span className="text-sm font-semibold text-sage">{result.verdict}{result.answered < 18 ? ' · provisional' : ''}</span></p>
+        <button className="btn-gold !px-5 !py-2.5 text-sm" onClick={onSave}>Save</button>
+      </div>
     </div>
   );
 }
@@ -431,7 +436,7 @@ function SavedView({
   const importFile = async (file: File) => {
     try {
       const parsed = JSON.parse(await file.text()) as Evaluation[];
-      if (Array.isArray(parsed)) onImport(parsed.filter((e) => e && e.input && e.id));
+      const clean = validateEvaluations(parsed); if (clean.length) onImport(clean); else alert('No valid evaluations found in that file.');
     } catch {
       alert('That file is not a valid Innovation Engine JSON export.');
     }
@@ -634,7 +639,7 @@ function SprintView({
                 <span>{label}</span>
                 <input
                   type="number" min={0} className="field !w-24 text-center" value={ev.tracker[key]}
-                  onChange={(e) => update({ ...ev, tracker: { ...ev.tracker, [key]: Math.max(0, Number(e.target.value) || 0) } })}
+                  onChange={(e) => update({ ...ev, tracker: { ...ev.tracker, [key]: Math.max(0, Math.floor(Number(e.target.value) || 0)) } })}
                 />
               </label>
             ))}
@@ -676,7 +681,8 @@ function OpportunitiesView({ startFrom }: { startFrom: (title: string, market: M
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-sage">{o.market} · FWXplus hypothesis — validate</p>
             <h2 className="mt-2 font-display text-2xl font-bold">{o.title}</h2>
             <p className="mt-3 text-sm leading-relaxed text-cream/85">{o.problem}</p>
-            <p className="mt-3 text-sm"><strong className="text-goldsoft">Why now:</strong> {o.whyNow}</p>
+            <p className="mt-3 text-sm"><strong className="text-goldsoft">Why now</strong> <span className="text-sage">(sourced below)</span><strong className="text-goldsoft">:</strong> {o.whyNow}</p>
+            <p className="mt-2 text-sm"><strong className="text-goldsoft">Hypothesis:</strong> {o.hypothesis}</p>
             <p className="mt-2 text-sm"><strong className="text-goldsoft">Buyer:</strong> {o.economicBuyer}</p>
             <p className="mt-2 text-sm"><strong className="text-goldsoft">First validation step:</strong> {o.validationFirstStep}</p>
             <details className="mt-4 rounded-xl border border-line p-4">
@@ -696,7 +702,7 @@ function OpportunitiesView({ startFrom }: { startFrom: (title: string, market: M
             </details>
             <button
               className="btn-gold mt-5 justify-center"
-              onClick={() => startFrom(o.title, o.market, o.economicBuyer.replace(/^Hypothesis:\s*/i, ''), o.problem.replace(/^Hypothesis:\s*/i, ''))}
+              onClick={() => startFrom(o.title, o.market, o.economicBuyer.replace(/^Hypothesis:\s*/i, ''), o.problem)}
             >
               Audit this opportunity <ArrowRight size={16} aria-hidden />
             </button>
@@ -737,27 +743,31 @@ export default function App() {
   const [sprintId, setSprintId] = useState('');
   const [savedNote, setSavedNote] = useState('');
 
-  useEffect(() => saveEvaluations(evaluations), [evaluations]);
+  const [storageOk, setStorageOk] = useState(true);
+  useEffect(() => { setStorageOk(saveEvaluations(evaluations)); }, [evaluations]);
   useEffect(() => window.scrollTo({ top: 0 }), [view]);
 
   const go = (v: View) => { setView(v); setSavedNote(''); };
+  const newAudit = () => { setDraft(blankInput()); setEditingId(null); setSavedNote(''); setView('audit'); };
 
   const saveDraft = () => {
     if (editingId) {
       setEvaluations((list) =>
-        list.map((e) => (e.id === editingId ? { ...e, input: draft, sample: false, updatedAt: new Date().toISOString() } : e)),
+        list.map((e) => (e.id === editingId ? { ...e, input: draft, updatedAt: new Date().toISOString() } : e)),
       );
-      setSavedNote('Updated. Find it under Saved Ideas.');
+      setSavedNote(storageOk ? 'Updated. Find it under Saved Ideas.' : 'Warning: browser storage is full/blocked — export JSON now or this will not survive a refresh.');
     } else {
       const ev = newEvaluation(draft);
       setEvaluations((list) => [ev, ...list]);
       setEditingId(ev.id);
       setSprintId(ev.id);
-      setSavedNote('Saved on this device. Your 14-day sprint is ready under Sprint.');
+      setSavedNote(storageOk ? 'Saved on this device. Your 14-day sprint is ready under Sprint.' : 'Warning: browser storage is full/blocked — export JSON now or this will not survive a refresh.');
     }
   };
 
   const loadSample = () => {
+    const existing = evaluations.find((e) => e.sample);
+    if (existing) { edit(existing); setSavedNote('Sample loaded — labelled SAMPLE, replace with your evidence.'); return; }
     const input = sampleInput();
     const ev = newEvaluation(input, true);
     setEvaluations((list) => [ev, ...list]);
@@ -790,23 +800,23 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <button className="btn-gold hidden !px-5 !py-2.5 text-sm lg:inline-flex" onClick={() => { setDraft(blankInput()); setEditingId(null); go('audit'); }}>
+          <button className="btn-gold hidden !px-5 !py-2.5 text-sm lg:inline-flex" onClick={newAudit}>
             <Plus size={16} aria-hidden /> New audit
           </button>
         </div>
       </header>
 
       <main className="no-print pb-24 md:pb-0">
-        {view === 'home' && <Landing go={go} loadSample={loadSample} />}
+        {view === 'home' && <Landing loadSample={loadSample} newAudit={newAudit} />}
         {view === 'audit' && <AuditView draft={draft} setDraft={setDraft} onSave={saveDraft} savedNote={savedNote} />}
         {view === 'saved' && (
           <SavedView
             evaluations={evaluations}
             onEdit={edit}
-            onDelete={(id) => setEvaluations((list) => list.filter((e) => e.id !== id))}
+            onDelete={(id) => { setEvaluations((list) => list.filter((e) => e.id !== id)); if (editingId === id) { setEditingId(null); setDraft(blankInput()); } }}
             onImport={(list) => setEvaluations((prev) => [...list.filter((n) => !prev.some((p) => p.id === n.id)), ...prev])}
             onSprint={(id) => { setSprintId(id); go('sprint'); }}
-            go={go}
+            go={(v) => (v === 'audit' ? newAudit() : go(v))}
           />
         )}
         {view === 'sprint' && (
@@ -815,7 +825,7 @@ export default function App() {
             selectedId={sprintId}
             setSelectedId={setSprintId}
             update={(ev) => setEvaluations((list) => list.map((e) => (e.id === ev.id ? { ...ev, updatedAt: new Date().toISOString() } : e)))}
-            go={go}
+            go={(v) => (v === 'audit' ? newAudit() : go(v))}
           />
         )}
         {view === 'opps' && (
@@ -831,7 +841,7 @@ export default function App() {
 
       <PrintReport draft={draft} />
 
-      <footer className="no-print border-t border-line bg-coal">
+      <footer className="no-print border-t border-line bg-coal pb-20 md:pb-0">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3">
           <div>
             <Logo />
@@ -852,7 +862,8 @@ export default function App() {
               <li><a className="hover:text-goldsoft" href={`mailto:${CONTACT}`}>{CONTACT}</a></li>
               <li><a className="hover:text-goldsoft" href="https://github.com/Ikesons54/Innovation-Engine" target="_blank" rel="noreferrer">GitHub repo</a></li>
             </ul>
-            <p className="mt-4 text-xs text-sage">© 2026 Frameworks x+ (FWXplus). All rights reserved. v1 is local-first: your audits stay on your device.</p>
+            <img src="/fwxplus-powered-by-light.svg" alt="Powered by FWXplus" width={142} height={24} className="mt-5" />
+            <p className="mt-4 text-xs text-sage">© 2026 Frameworks x+ (FWXplus). All rights reserved. Build {BUILD} · v1 is local-first: your audits stay on your device.</p>
           </div>
         </div>
       </footer>

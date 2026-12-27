@@ -151,12 +151,12 @@ export const CRITERIA: CriterionDef[] = [
 ];
 
 export const emptyAnswers = (): AuditInput['answers'] => ({
-  painFrequency: [0, 0, 0],
-  wtpEvidence: [0, 0, 0],
-  infrastructureFeasibility: [0, 0, 0],
-  competitiveGap: [0, 0, 0],
-  complianceSimplicity: [0, 0, 0],
-  distributionAccess: [0, 0, 0],
+  painFrequency: [null, null, null],
+  wtpEvidence: [null, null, null],
+  infrastructureFeasibility: [null, null, null],
+  competitiveGap: [null, null, null],
+  complianceSimplicity: [null, null, null],
+  distributionAccess: [null, null, null],
 });
 
 export function pointsToScore(points: number): number {
@@ -164,17 +164,21 @@ export function pointsToScore(points: number): number {
   return Math.max(1, Math.min(5, Math.round(1 + (points * 4) / 6)));
 }
 
-function criterionResult(def: CriterionDef, answers: [AnswerPoints, AnswerPoints, AnswerPoints]): CriterionResult {
-  const points = answers.reduce<number>((sum, a) => sum + a, 0);
-  const reasons = def.questions.map((q, i) => `${q.question} → ${q.options[answers[i]]} (${answers[i]}/2)`);
+function criterionResult(def: CriterionDef, answers: (AnswerPoints | null)[]): CriterionResult {
+  const points = answers.reduce<number>((sum, a) => sum + (a ?? 0), 0);
+  const reasons = def.questions.map((q, i) => answers[i] === null ? `${q.question} → not answered yet (0/2)` : `${q.question} → ${q.options[answers[i] as AnswerPoints]} (${answers[i]}/2)`);
   return { key: def.key, label: def.label, points, score: pointsToScore(points), reasons };
 }
 
 export function sourceCount(input: AuditInput): number {
-  return input.sourceLinks
-    .split('\n')
-    .map((s) => s.trim())
-    .filter((s) => /^https?:\/\//i.test(s)).length;
+  const urls = new Set<string>();
+  for (const line of input.sourceLinks.split('\n')) {
+    try {
+      const u = new URL(line.trim());
+      if (u.protocol === 'http:' || u.protocol === 'https:') urls.add(u.href);
+    } catch { /* not a URL */ }
+  }
+  return urls.size;
 }
 
 export function evidenceAssessment(input: AuditInput): {
@@ -262,6 +266,7 @@ export function scoreAudit(input: AuditInput): AuditResult {
     weakest,
     killCriteria,
     nextActions,
+    answered: Object.values(input.answers).flat().filter((a) => a !== null).length,
     evidenceGrade: evidence.grade,
     evidenceReasons: evidence.reasons,
     confidence: evidence.confidence,

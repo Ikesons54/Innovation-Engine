@@ -25,7 +25,7 @@ export interface AuditInput {
   distributionChannel: string;
   interviewsDone: number;
   paidEvidence: 'none' | 'verbal' | 'loi' | 'paid';
-  answers: Record<CriterionKey, [AnswerPoints, AnswerPoints, AnswerPoints]>;
+  answers: Record<CriterionKey, [AnswerPoints | null, AnswerPoints | null, AnswerPoints | null]>;
 }
 
 export interface CriterionResult {
@@ -49,6 +49,7 @@ export interface AuditResult {
   evidenceGrade: 'A' | 'B' | 'C' | 'D';
   evidenceReasons: string[];
   confidence: 'Low' | 'Medium' | 'High';
+  answered: number; // guided questions answered, of 18
 }
 
 export interface SprintTask {

@@ -1,4 +1,4 @@
-# Innovation Engine — Frameworks x+ (FWXplus)
+# Innovation Engine — Frameworks x+ (FWXplus) · Build 1.00
 
 > **Analyze. Structure. Execute.**
 > Evidence-first venture validation for Ghana + UAE founders, SME owners and small teams.
@@ -74,6 +74,13 @@ src/
   data/opportunities.ts    Sourced opportunity briefs (facts vs hypothesis separated)
 supabase/schema.sql        Ready-to-run schema for the sync roadmap (not yet connected)
 ```
+
+## Logo — Engine Core
+Chosen by Isaac 27 Dec 2026 (Option 2): gold hexagon housing (six sides = six criteria)
+holding an off-white score line rising to the FWXplus +. Vector in `public/logo.svg`;
+rationale in `docs/IDENTITY.md`; assets in `docs/ASSET-MANIFEST.json`.
+HQ docs: `docs/PRD.md` (Style record), `docs/ROADMAP.md`, `docs/CHANGELOG.md`,
+`docs/UI_ENGINEERING_SPECIFICATION.md`, `docs/PI-CANONICAL-RECORD.md`, `docs/DEMO.md`.
 
 ## Roadmap
 

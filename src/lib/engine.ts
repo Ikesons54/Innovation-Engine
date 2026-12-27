@@ -61,7 +61,7 @@ export function generateSprint(input: AuditInput, result: AuditResult): SprintTa
     [2, 'Build the interview list', `Name 20 reachable buyers via ${channel}. Counts only in this app — do not store customer names or phone numbers here.`],
     [3, 'Interview batch 1 (5 buyers)', 'Ask about the last time the problem happened and what it cost. Do not pitch. Record counts in the tracker.'],
     [4, 'Interview batch 2 (5 buyers)', 'Ask to see proof of workaround spend: invoice, receipt, fee, or staff time. Note what you actually saw.'],
-    [5, `Attack the weakest leg: ${weak}`, result.nextActions[1] ?? 'Run the cheapest test that could kill this idea.'],
+    [5, `Attack the weakest leg: ${weak}`, 'Run the cheapest test that could kill this idea: interview buyers specifically about this weakness and record what would change your mind.'],
     [6, 'Landing / WhatsApp test', 'One page or WhatsApp message with the problem, the offer, and the price. Measure replies, not likes.'],
     [7, 'Rest / review evidence', 'Re-score the audit with what you learned. If evidence grade is still D, the sprint is not working.'],
     [8, 'Concierge test', 'Deliver the outcome manually for 2–3 buyers (spreadsheet + WhatsApp behind the scenes). Charge or get a deposit.'],
@@ -91,11 +91,12 @@ export interface SprintVerdict {
 export function sprintVerdict(t: SprintTracker): SprintVerdict {
   const lines: string[] = [];
   const interviewTarget = 15;
-  const confirmRate = t.interviewsDone > 0 ? t.problemConfirmed / t.interviewsDone : 0;
+  const confirmed = Math.min(t.problemConfirmed, t.interviewsDone);
+  const confirmRate = t.interviewsDone > 0 ? confirmed / t.interviewsDone : 0;
   lines.push(`Interviews: ${t.interviewsDone}/${interviewTarget} target.`);
   lines.push(
     t.interviewsDone > 0
-      ? `Problem confirmed by ${t.problemConfirmed} (${Math.round(confirmRate * 100)}% — pass needs ≥60% of ≥10 interviews).`
+      ? `Problem confirmed by ${confirmed} (${Math.round(confirmRate * 100)}% — pass needs ≥60% of ≥10 interviews).`
       : 'Problem confirmation: no interviews yet.',
   );
   lines.push(`Price accepted: ${t.priceAccepted} (pass needs ≥3). Commitments (LOI/deposit/paid): ${t.commitments} (pass needs ≥2).`);
@@ -127,22 +128,84 @@ export function newEvaluation(input: AuditInput, sample = false): Evaluation {
   };
 }
 
+const CRITERION_KEYS = [
+  'painFrequency', 'wtpEvidence', 'infrastructureFeasibility',
+  'competitiveGap', 'complianceSimplicity', 'distributionAccess',
+] as const;
+
+/** Validate/sanitise one stored or imported evaluation. Returns null if unusable. */
+export function validateEvaluation(raw: unknown): Evaluation | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const ev = raw as Partial<Evaluation>;
+  if (!ev.input || typeof ev.input !== 'object') return null;
+  const base = blankInput();
+  const input: AuditInput = { ...base, ...(ev.input as AuditInput) };
+  const answers = { ...emptyAnswers() };
+  for (const key of CRITERION_KEYS) {
+    const arr = (ev.input as AuditInput).answers?.[key];
+    if (Array.isArray(arr)) {
+      answers[key] = [0, 1, 2].map((i) =>
+        arr[i] === 0 || arr[i] === 1 || arr[i] === 2 ? arr[i] : null,
+      ) as AuditInput['answers'][typeof key];
+    }
+  }
+  input.answers = answers;
+  input.interviewsDone = Math.max(0, Math.floor(Number(input.interviewsDone) || 0));
+  const result = scoreAudit(input);
+  const tasks = Array.isArray(ev.sprintTasks) && ev.sprintTasks.length
+    ? ev.sprintTasks.filter((t) => t && typeof t.title === 'string').map((t) => ({
+        id: String(t.id ?? uid()), day: Number(t.day) || 1, title: t.title,
+        detail: String(t.detail ?? ''), done: Boolean(t.done),
+      }))
+    : generateSprint(input, result);
+  const tr = (ev.tracker ?? {}) as Partial<Evaluation['tracker']>;
+  const num = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
+  return {
+    id: typeof ev.id === 'string' && ev.id ? ev.id : uid(),
+    createdAt: typeof ev.createdAt === 'string' ? ev.createdAt : new Date().toISOString(),
+    updatedAt: typeof ev.updatedAt === 'string' ? ev.updatedAt : new Date().toISOString(),
+    sample: Boolean(ev.sample),
+    input,
+    sprintTasks: tasks,
+    tracker: {
+      interviewsDone: num(tr.interviewsDone), problemConfirmed: num(tr.problemConfirmed),
+      priceAccepted: num(tr.priceAccepted), commitments: num(tr.commitments),
+      channelReplies: num(tr.channelReplies),
+    },
+  };
+}
+
+export function validateEvaluations(raw: unknown): Evaluation[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: Evaluation[] = [];
+  for (const item of raw) {
+    const ev = validateEvaluation(item);
+    if (ev && !seen.has(ev.id)) { seen.add(ev.id); out.push(ev); }
+  }
+  return out;
+}
+
 export function loadEvaluations(): Evaluation[] {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as Evaluation[];
-    return Array.isArray(parsed) ? parsed : [];
+    return validateEvaluations(JSON.parse(raw));
   } catch {
+    // Preserve the corrupt payload for recovery instead of overwriting it.
+    try { if (raw) localStorage.setItem(STORAGE_KEY + '-corrupt-backup', raw); } catch { /* ignore */ }
     return [];
   }
 }
 
-export function saveEvaluations(list: Evaluation[]): void {
+/** Returns false when storage is full/blocked so the UI can warn honestly. */
+export function saveEvaluations(list: Evaluation[]): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    return true;
   } catch {
-    // Storage full/blocked: the UI keeps working in-memory; export JSON to keep data.
+    return false;
   }
 }
 
