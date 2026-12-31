@@ -1,4 +1,4 @@
-# Innovation Engine — Frameworks x+ (FWXplus) · Build 1.00
+# Innovation Engine — Frameworks x+ (FWXplus) · Build 1.01
 
 > **Analyze. Structure. Execute.**
 > Evidence-first venture validation for Ghana + UAE founders, SME owners and small teams.

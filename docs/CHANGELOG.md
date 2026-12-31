@@ -1,5 +1,13 @@
 # Changelog — Innovation Engine
 
+## Build 1.01 — 31 Dec 2026 · Blank page fixed
+- **Fixed:** in newer browsers every tab, the free audit and the labelled sample opened a blank
+  page. `window.scrollTo` now returns a promise there, and React took it for a cleanup function.
+- **Fixed:** the phone menu said "SavedIdeas"; it says "Saved".
+- **Test added:** the five views open one after another when `scrollTo` returns a promise.
+- **Not run:** the unit tests (no packages were installed in this session). The type check and
+  the production build run on Vercel for the pull request.
+
 ## Build 1.00 — 27 Dec 2026 · Demo → real venture product
 Rebuilt from the Sept 2026 demo (hardcoded candidates, simulated gatekeeper) into a
 working FWXplus venture product under the HQ system (AGENTS.md v1.9 lifecycle/roles).
