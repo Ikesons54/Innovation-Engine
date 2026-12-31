@@ -1,4 +1,4 @@
-# PRD — Innovation Engine (FWXplus) · Build 1.00
+# PRD — Innovation Engine (FWXplus) · Build 1.01
 
 ## Main goal
 A founder can get an honest kill / validate / build verdict on a venture idea in one

@@ -47,4 +47,19 @@ describe('Innovation Engine app flow', () => {
     expect(screen.getAllByText(/FWXplus hypothesis — validate/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Verified facts \+ sources/).length).toBe(6);
   });
+
+  it('keeps working when scrollTo returns a promise, as newer browsers do', async () => {
+    const original = window.scrollTo;
+    window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo;
+    try {
+      const user = userEvent.setup();
+      render(<App />);
+      for (const name of ['Idea Audit', 'Saved Ideas', 'Sprint', 'Opportunities', 'Home']) {
+        await user.click(screen.getAllByRole('button', { name })[0]);
+      }
+      expect(screen.getByText(/Kill weak ideas early/)).toBeTruthy();
+    } finally {
+      window.scrollTo = original;
+    }
+  });
 });

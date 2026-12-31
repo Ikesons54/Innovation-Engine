@@ -13,7 +13,7 @@ import {
 import { OPPORTUNITIES } from './data/opportunities';
 import LogoMark from './components/LogoMark';
 
-export const BUILD = '1.00';
+export const BUILD = '1.01';
 
 type View = 'home' | 'audit' | 'saved' | 'sprint' | 'opps';
 
@@ -745,7 +745,9 @@ export default function App() {
 
   const [storageOk, setStorageOk] = useState(true);
   useEffect(() => { setStorageOk(saveEvaluations(evaluations)); }, [evaluations]);
-  useEffect(() => window.scrollTo({ top: 0 }), [view]);
+  // Braces matter: newer browsers return a promise from scrollTo, and React would
+  // treat a returned value as a cleanup function and crash on the next view change.
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [view]);
 
   const go = (v: View) => { setView(v); setSavedNote(''); };
   const newAudit = () => { setDraft(blankInput()); setEditingId(null); setSavedNote(''); setView('audit'); };
@@ -875,7 +877,7 @@ export default function App() {
               key={v} onClick={() => go(v)} aria-current={view === v ? 'page' : undefined}
               className={`px-1 py-3 text-[11px] font-bold ${view === v ? 'text-goldsoft' : 'text-cream/70'}`}
             >
-              {label.replace('Idea ', '').replace('Saved ', 'Saved')}
+              {label.replace('Idea ', '').replace('Saved Ideas', 'Saved')}
             </button>
           ))}
         </div>
